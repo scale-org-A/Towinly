@@ -1,0 +1,1719 @@
+@import "tailwindcss";
+
+/* ─── shadcn/Radix token bridge — maps Tailwind utility classes to our design system ─── */
+@theme inline {
+  --color-primary:            var(--blue);
+  --color-primary-foreground: #ffffff;
+  --color-secondary:          var(--surface);
+  --color-secondary-foreground: var(--ink);
+  --color-background:         var(--canvas);
+  --color-foreground:         var(--ink);
+  --color-border:             var(--border);
+  --color-popover:            var(--canvas);
+  --color-popover-foreground: var(--ink);
+  --color-ring:               var(--blue);
+  --color-muted-foreground:   var(--ink-4);
+}
+
+/* ─── Design tokens ─── */
+:root {
+  color-scheme: light;
+
+  /* Brand blue — sky-blue scale */
+  --blue:         #4FA3CE;   /* primary action */
+  --blue-focus:   #0071e3;
+  --blue-dark:    #004499;
+  --blue-on-dark: #4FA3CE;
+  /* #2E7DA6 measured 4.12:1 on the blue wash and 4.15:1 on the page; same hue,
+     darkened to clear 4.5:1 everywhere (the app made this change 2026-08-08). */
+  --blue-deep:    #2A7298;   /* text/icons on light */
+  --blue-teal:    #3D8AB0;
+  --blue-mid:     #7BB8D6;   /* loading / disabled */
+  --blue-soft:    #BFD9EA;   /* soft borders */
+  --blue-tint:    #E6F2FA;   /* light fills */
+  --blue-wash:    #EAF5FB;   /* lighter fills */
+  --sky-bar-from: #7FC0E0;   /* trust-ladder bar gradient start (user-locked) */
+
+  /* Filled action controls — the fill that carries button text. The owner's
+     explicit call (2026-07-06): the sky-blue brand fill stays, white text on
+     it included, accepting the 2.8:1 ratio on these fills. Do NOT swap in a
+     darker blue "for contrast" — that was tried and rejected as off-brand.
+     Everything else (labels, links, chips) still meets 4.5:1. */
+  --action-fill: var(--blue);
+  --action-ink:  #ffffff;
+
+  /* Neutral slate — avatars & trust badge (retargeted from blue) */
+  --slate-tint:   #EEF1F4;   /* neutral light fill */
+  --slate-soft:   #D7DCE2;   /* neutral border */
+
+  /* Typography colors */
+  --ink:            #1d1d1f;
+  --ink-2:          #333333;
+  --ink-3:          #676767;  /* ≥4.5:1 on white AND the parchment surface */
+  --ink-4:          #6b6b6b;  /* muted text + placeholders — still ≥4.5:1 on --surface */
+  --ink-faint:      #c8c8cd;  /* disabled text ONLY (contrast-exempt) — never running text */
+  --ink-deep:       #2d3748;  /* heavy slate headings */
+  --ink-slate:      #5a6470;  /* common secondary text */
+  --ink-slate-2:    #5a6b75;
+  --ink-slate-dark: #3a4450;
+  --slate:          #5d6b7e;
+  --leaf:           #3d8b5a;  /* success text accent */
+  --red-mild:       #cf6a66;  /* soft error text */
+
+  /* Surfaces */
+  --canvas:         #ffffff;   /* white cards — elevation via surface contrast, not shadow */
+  --surface:        #f6f4ef;   /* warm off-white — the page canvas + input fills */
+  --surface-2:      #f1eee8;
+  --surface-pearl:  #fbfaf6;
+  --surface-dark:   #272729;
+  --surface-black:  #000000;
+
+  /* Borders — warm hairlines that sit on the warm canvas (ink-on-paper feel) */
+  --border:      #e5e1d9;
+  --border-soft: #efebe3;
+
+  /* Semantic */
+  --red:        #cc0000;
+  --badge-red:  #c24a45;   /* count badges */
+  --red-error:  #d31f1f;   /* form-field errors */
+  --red-tint:   #fef2f2;   /* error background */
+  --red-soft:   #fca5a5;   /* error border */
+  --red-deep:   #9b3535;   /* destructive (end connection) */
+  --danger-ink: var(--red-deep); /* destructive TEXT; night swaps to red-error (as .danger-text) */
+  --amber:      #b05000;
+  --green-deep: #1a5c2e;   /* trusted / success text */
+  --green-tint: #ebf6ee;   /* success background */
+  --trust-gold: #1a5c2e;   /* ALWAYS used for "trust". Tortoise green since 2026-11-15 (owner pick: match the app); the token keeps its name so call sites do not churn */
+
+  /* Z-index scale — semantic layers; never invent arbitrary numbers.
+     Values preserve the app's existing stacking order. */
+  --z-sticky:  50;    /* sticky section/tab bars inside a page */
+  --z-scrim:   98;    /* mobile drawer backdrop */
+  --z-drawer:  99;    /* mobile nav drawer */
+  --z-nav:    100;    /* sticky top bar */
+  --z-menu:   110;    /* dropdown menus off the nav */
+  --z-fab:    999;    /* floating helpers (Ask AI / feedback / peekaboo) */
+  --z-banner: 1000;   /* fixed banners + cookie notice */
+  --z-modal:  1002;   /* dialog scrims + dialogs — above the FABs and the Ask AI panel */
+  --z-panel:  1001;   /* Ask AI chat panel — above its own FAB */
+  --z-skip:   1200;   /* skip-to-content link — above everything */
+
+  /* Radius scale */
+  --radius-sm:   8px;
+  --radius-md:   11px;   /* inputs */
+  --radius-lg:   14px;
+  --radius-xl:   18px;   /* cards */
+  --radius-2xl:  20px;
+  --radius-pill: 9999px;
+
+  /* Spacing scale — 8px base; adopt in new code instead of raw px */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;   /* section rhythm — one idea per screen */
+
+  /* Type scale — base body is 18px for elderly readability; never below 16px */
+  --text-xs:   13px;   /* badges / fine print only */
+  --text-sm:   16px;   /* helper text / labels; 16px is the reading floor */
+  --text-base: 18px;   /* body */
+  --text-lg:   22px;
+  --text-xl:   28px;
+  --text-2xl:  34px;
+  --text-3xl:  40px;
+
+  /* Alias tokens — same values the JSX used as literals, so light mode stays
+     pixel-identical while night mode can re-map them. Role names, not hues. */
+  --hairline:     #f0f0f0;   /* menu/list row separators */
+  --hairline-2:   #e0e0e0;   /* slightly stronger neutral line */
+  --sky-line:     #dcebf4;   /* borders on sky-tinted chips */
+  --sky-line-2:   #d8eaf4;
+  --sky-ghost:    #f4fafd;   /* faintest sky fill */
+  --green-wash:   #f0fdf4;   /* success wash */
+  --green-line:   #bfe0c9;   /* success border */
+  --red-line:     #fecaca;   /* error border */
+  --gold-wash:    #f1eee8;   /* trust wash: warm neutral, no hue (green lives in text and marks, never in fills) */
+  --gold-line:    #e5e1d9;   /* trust border: the warm hairline */
+  --gold-deep:    #1a5c2e;   /* trust text on the trust wash */
+  --grey-fill:    #f5f5f7;   /* neutral chip fill */
+  --grey-fill-2:  #f3f4f6;
+  --grey-fill-3:  #f0f0f3;   /* segmented-control track */
+  --grey-line:    #e5e7eb;   /* neutral chip border */
+  --star-gold:    #f5b400;   /* rating stars — stays lit in both themes */
+  --tortoise-bed: #ffffff;   /* light circle behind the tortoise PNG — light in BOTH themes */
+  --peekaboo-body: #1a5c2e;
+  --peekaboo-shell: #3d8b5a;
+  --peekaboo-flipped: #ebf6ee;
+  --peekaboo-pupil: #1d1d1f;
+  --logo-green:   #025E32;   /* the mark's own stroke, sampled from the artwork — NOT --green-deep */
+  --seg-active:   #ffffff;   /* active chip on a segmented-control track */
+  --btn-disabled: #94a3b8;   /* disabled filled-button grey */
+  --shadow-menu:  0 8px 24px rgba(0,0,0,0.12);   /* dropdowns / drawers */
+  --scrim:        rgba(0,0,0,0.2);               /* drawer backdrop */
+
+  /* One-off role aliases (exact former literals — see night block for remaps) */
+  --dot-idle:       #dfe6ec;   /* landing progress dots */
+  --chip-neutral:   #f2f4f7;   /* neutral status-chip fill */
+  --red-line-soft:  #fee2e2;
+  --ring-idle:      #c8ccd2;   /* unselected radio ring */
+  --idle-grey:      #d0d0d5;   /* empty stars / idle dots */
+  --track-empty:    #d8d8de;   /* trust-ladder empty segments */
+  --gold-wash-2:    #faf9f6;   /* champion badge fill */
+  --sky-line-3:     #a8d4ec;
+  --sky-line-4:     #dbe7ef;
+  --sky-hairline:   #e2eef5;
+  --grey-line-2:    #d1d5db;
+  --grey-text:      #646b76;  /* chip/label text — ≥4.5:1 on its grey fills */
+  --grey-text-2:    #c0c0c8;
+  --hairline-3:     #f0f0f2;
+  --grey-fill-4:    #ededf0;
+  --card-idle:      #fafafa;   /* not-yet-earned trust cards */
+  --input-line:     #d8dce2;
+  --red-wash-2:     #fff5f5;
+  --red-mid:        #cc3333;
+  --avatar-grey:    #e8e8ed;
+  --bubble-in:      #f0f0f5;   /* incoming chat bubble */
+  --amber-wash:     #fef3c7;
+  --amber-deep:     #92400e;
+  --green-verified: #1a7a3a;
+  --ink-soft:       #3a3a3c;
+  --ink-mid:        #5a5a5a;
+  --steel-text:     #666a72;  /* greeting subtext — ≥4.5:1 */
+  --line-idle:      #e6e8ec;
+  --hover-wash:     #fafbfc;
+  --steel-2:        #6b7280;
+  --steel-3:        #7a8490;
+  --footer-text:    #6c6c71;  /* footer links/text — ≥4.5:1 */
+  --rail-line:      #ececef;   /* segmented-tab rail */
+  --line-idle-2:    #d8d8d8;
+  --info-wash:      #f0f7ff;   /* linked-account panel */
+  --info-line:      #bfdbfe;
+
+  /* Typography */
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-body:    -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  --font-sans:    -apple-system, 'SF Pro Display', system-ui, sans-serif;
+}
+
+/* ─── Night mode ──────────────────────────────────────────────────────────
+   Opt-in via the NavBar toggle (user-requested 2026-07-05); light stays the
+   default. Same warm cast as the parchment — charcoal, never blue-black.
+   Elevation grammar is preserved: cards sit LIGHTER than the page, hairlines
+   over shadows. Brand hues unchanged; text-role hues lightened only as far
+   as WCAG contrast on dark requires (same families). */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand blue — action blue itself is unchanged */
+  --blue-focus:   #4FA3CE;
+  --blue-dark:    #2E7DA6;
+  --blue-deep:    #7ec0e4;
+  --blue-teal:    #6fb4d8;
+  --blue-soft:    rgba(79, 163, 206, 0.42);
+  --blue-tint:    rgba(79, 163, 206, 0.16);
+  --blue-wash:    rgba(79, 163, 206, 0.10);
+
+  --slate-tint:   #33363b;
+  --slate-soft:   #4a4e55;
+
+  --ink:            #f2f0ec;
+  --ink-2:          #ddd9d2;
+  --ink-3:          #a8a49c;
+  --ink-4:          #a19d96;
+  --ink-faint:      #6f6c66;
+  --ink-deep:       #ccd3da;
+  --ink-slate:      #aeb6bf;
+  --ink-slate-2:    #a7b1b9;
+  --ink-slate-dark: #c6ccd4;
+  --slate:          #98a4b2;
+  --leaf:           #7cc28f;
+  --red-mild:       #e89490;
+
+  --canvas:         #2a2927;   /* cards — lighter than the page (elevation) */
+  --surface:        #201f1d;   /* page canvas — warm charcoal */
+  --surface-2:      #262523;
+  --surface-pearl:  #232220;
+
+  --border:      #3a3833;
+  --border-soft: #33312d;
+
+  --red:        #ff6b5e;
+  --badge-red:  #e07b74;
+  --red-error:  #f87171;
+  --red-tint:   rgba(220, 38, 38, 0.16);
+  --red-soft:   rgba(248, 113, 113, 0.45);
+  --red-deep:   #b45050;
+  --danger-ink: var(--red-error); /* red-deep is 2.9:1 at night; red-error ~5.6:1 */
+  --amber:      #e0954e;
+  --green-deep: #7cc28f;
+  --green-tint: rgba(61, 139, 90, 0.18);
+  --trust-gold: #7cc28f;
+
+  --hairline:     #33312d;
+  --hairline-2:   #3a3833;
+  --sky-line:     rgba(79, 163, 206, 0.30);
+  --sky-line-2:   rgba(79, 163, 206, 0.26);
+  --sky-ghost:    rgba(79, 163, 206, 0.07);
+  --green-wash:   rgba(61, 139, 90, 0.12);
+  --green-line:   rgba(124, 194, 143, 0.38);
+  --red-line:     rgba(248, 113, 113, 0.35);
+  --gold-wash:    rgba(124, 194, 143, 0.14);
+  --gold-line:    rgba(124, 194, 143, 0.40);
+  --gold-deep:    #9fd6b3;
+  --grey-fill:    #2e2d2b;
+  --grey-fill-2:  #2e2d2b;
+  --grey-fill-3:  #2e2d2b;
+  --grey-line:    #3a3833;
+  --tortoise-bed: #f2efe9;   /* warm pearl — the mascot keeps a lit face at night */
+  --seg-active:   #403e3a;   /* lighter than the track — same elevation grammar */
+  --btn-disabled: #55534f;
+  --shadow-menu:  0 8px 24px rgba(0, 0, 0, 0.5);
+  --scrim:        rgba(0, 0, 0, 0.45);
+
+  --dot-idle:       #4a4e55;
+  --chip-neutral:   #33363b;
+  --red-line-soft:  rgba(248, 113, 113, 0.25);
+  --ring-idle:      #5a5751;
+  --idle-grey:      #55534f;
+  --track-empty:    #3a3833;
+  --gold-wash-2:    rgba(124, 194, 143, 0.16);
+  --sky-line-3:     rgba(79, 163, 206, 0.45);
+  --sky-line-4:     rgba(79, 163, 206, 0.30);
+  --sky-hairline:   rgba(79, 163, 206, 0.22);
+  --sky-bar-from:   rgba(126, 192, 228, 0.55);  /* ladder waiting-half: earned fill is the BRIGHT
+                                                   blue at night, so the pending half dims instead
+                                                   of lightens (light value collides with #7ec0e4) */
+  --grey-line-2:    #3f3d38;
+  --grey-text:      #aba79f;
+  --grey-text-2:    #6f6c66;
+  --hairline-3:     #33312d;
+  --grey-fill-4:    #33322f;
+  --card-idle:      #252422;
+  --input-line:     #4a4e55;
+  --red-wash-2:     rgba(220, 38, 38, 0.10);
+  --red-mid:        #ef8080;
+  --avatar-grey:    #33322f;
+  --bubble-in:      #333230;
+  --amber-wash:     rgba(224, 149, 78, 0.15);
+  --amber-deep:     #e5b083;
+  --green-verified: #7cc28f;
+  --ink-soft:       #ddd9d2;
+  --ink-mid:        #b5b1a9;
+  --steel-text:     #a8a49c;
+  --line-idle:      #3a3833;
+  --hover-wash:     #2e2d2b;
+  --steel-2:        #a4adb8;
+  --steel-3:        #8b8781;
+  --footer-text:    #949089;
+  --rail-line:      #33312d;
+  --line-idle-2:    #3f3d38;
+  --info-wash:      rgba(79, 163, 206, 0.10);
+  --info-line:      rgba(79, 163, 206, 0.35);
+}
+
+/* ─── Base ─── */
+* { box-sizing: border-box; }
+
+html {
+  /* Keep mobile browsers from inflating our type in landscape (they "boost"
+     font sizes by default, which throws off the carefully tuned scale). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Kill the translucent blue/grey box mobile browsers flash over a button on
+     tap — our own hover/active states already give the press feedback. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── Text-selection highlight ───────────────────────────────────────────
+   The browser default is a loud, saturated blue that clashes with the calm
+   sky-blue brand and shows up whenever text gets selected on a click or drag.
+   Swap it for a soft neutral grey so selecting text stays quiet. */
+::selection      { background: #d8dde3; color: var(--ink); }
+::-moz-selection { background: #d8dde3; color: var(--ink); }
+[data-theme="dark"] ::selection      { background: #46505c; color: var(--ink); }
+[data-theme="dark"] ::-moz-selection { background: #46505c; color: var(--ink); }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  color: var(--ink);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+  /* Stop the whole page from rubber-band / pull-to-refresh scrolling behind
+     our fixed app shell on mobile. */
+  overscroll-behavior-y: none;
+}
+
+#root { width: 100%; min-height: 100svh; }
+/* Serif display for the big headings, set at weight 400 ("whisper, don't shout")
+   with tight tracking — the single biggest move away from the templated-AI look.
+   Body stays on --font-body (SF) for on-screen + elderly legibility. */
+h1, h2 { margin: 0; color: var(--ink); font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
+h3 { margin: 0; color: var(--ink); }
+p { margin: 0; }
+/* 16px floor on form controls: anything smaller makes iOS Safari/Chrome zoom
+   in on focus, which leaves the page stuck zoomed and "broken-looking". */
+input, textarea, select { font-family: var(--font-body); font-size: 16px; }
+
+/* Remove the 300ms tap delay and double-tap-zoom on controls (snappier taps,
+   no accidental zoom on buttons). Text stays pinch-zoomable for accessibility. */
+button, a, [role="button"], input, textarea, select, label, summary {
+  touch-action: manipulation;
+}
+
+/* ─── Keyframes ─── */
+
+@keyframes blur-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  /* End on none (not blur(0)/translateY(0)): fill-mode retains the final frame,
+     and a non-none filter/transform creates a stacking context that isolates
+     descendants' mix-blend-mode (e.g. the multiply on the tortoise logo PNG). */
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% center; }
+  to   { background-position: -200% center; }
+}
+
+/* Dashboard skeleton rows — opacity pulse (previously inline copies that
+   collided with the gradient `shimmer` above under the same name). */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+
+/* Dashboard card entrance — referenced by both dashboards; transform/opacity
+   only, resolved by the reduced-motion clamp below. */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Utility classes ─── */
+
+.font-display { font-family: var(--font-display); }
+
+/* Blur-fade reveal with stagger delays */
+.bf { animation: blur-fade-up 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; opacity: 0; }
+.bf-1  { animation-delay: 0.05s; }
+.bf-2  { animation-delay: 0.12s; }
+.bf-3  { animation-delay: 0.19s; }
+.bf-4  { animation-delay: 0.26s; }
+.bf-5  { animation-delay: 0.33s; }
+.bf-6  { animation-delay: 0.40s; }
+.bf-7  { animation-delay: 0.47s; }
+.bf-8  { animation-delay: 0.54s; }
+
+/* Night mode: every landing tortoise keeps a lit face — the dark-green mark
+   alone sinks into the canvas (journey-line marker, top-bar logo, page-1
+   brand lockup). Same bed the Ask AI badge uses; light mode is untouched
+   (the mark reads fine on parchment). */
+:root[data-theme='dark'] .tortoise-lit {
+  background: var(--tortoise-bed);
+  border-radius: 50%;
+}
+
+/* ─── Landing logo intro ──────────────────────────────────────────────────
+   The top-bar tortoise draws itself in, once, on the first landing view of a
+   session — in place, changing nothing else on the page. No overlay, no
+   takeover; the mark just animates where it already sits (useLogoIntro.js).
+
+   Reduced-motion visitors never get the `is-drawing` class (the component
+   renders the finished mark), so the global killswitch below never has to
+   flatten five beats into one frame.
+
+   Curves come from the project's motion standards: the two DRAW beats use a
+   strong ease-in-out (a pen accelerating, then settling — a logo animating
+   itself in, not a response to a click, so the slow start is the point), and
+   everything that ARRIVES uses ease-out.                                    */
+:root {
+  --ease-draw: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-arrive: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* PRIMED (from mount, .is-drawing): the parts start hidden. This holds — with
+   NO animation — for the one frame we wait past the page's first paint, so
+   nothing flashes and the draw doesn't stutter into the page's initial layout. */
+.tortoise-mark.is-drawing .tm-draw {
+  stroke-dasharray: 1 1;            /* pathLength=1 => "1" is the whole path */
+  stroke-dashoffset: 1;
+}
+.tortoise-mark.is-drawing .tm-cell { opacity: 0; }
+.logo-wordmark { opacity: 0; }
+
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-pop  { to { opacity: 1; } }
+@keyframes intro-wordmark { to { opacity: 1; } }
+
+/* RUNNING (.is-running, added a frame later): the beats fire. */
+
+/* 0.0–1.2s  the shell, from the cleft at top centre, clockwise, back to it.
+   (No will-change: SVG stroke can't be composited, so it just wastes VRAM.) */
+.tortoise-mark.is-running .tm-shell {
+  animation: intro-draw 1200ms var(--ease-draw) forwards;
+}
+/* 1.2–1.5s  the head rises out of the shell, both halves together */
+.tortoise-mark.is-running .tm-head-l,
+.tortoise-mark.is-running .tm-head-r {
+  animation: intro-draw 300ms var(--ease-draw) 1200ms forwards;
+}
+/* 1.5–2.0s  legs: top pair, then bottom pair */
+.tortoise-mark.is-running .tm-leg-tl,
+.tortoise-mark.is-running .tm-leg-tr {
+  animation: intro-draw 300ms var(--ease-arrive) 1500ms forwards;
+}
+.tortoise-mark.is-running .tm-leg-bl,
+.tortoise-mark.is-running .tm-leg-br {
+  animation: intro-draw 300ms var(--ease-arrive) 1650ms forwards;
+}
+/* 2.0–2.6s  the seven segments: centre hexagon, then clockwise from the top.
+   70ms stagger sits inside the 30–80ms window the standards call for. */
+.tortoise-mark.is-running .tm-cell {
+  animation: intro-pop 200ms var(--ease-arrive) forwards;
+  animation-delay: calc(2000ms + var(--i) * 70ms);
+}
+/* 2.65s  "Towinly" fades in under the tortoise. Nothing on the page slides. */
+.logo-wordmark.is-writing { animation: intro-wordmark 460ms ease 2650ms forwards; }
+
+/* Arrival at the last stop of the landing journey line: the stop blooms green
+   (green = achieved, the tortoise finished the walk). Transform/opacity only;
+   the global reduced-motion override collapses it to its final frame. */
+@keyframes arrive-bloom {
+  from { transform: scale(0.5); opacity: 0.8; }
+  to   { transform: scale(1.9); opacity: 0; }
+}
+.arrive-bloom { animation: arrive-bloom 280ms var(--ease-arrive) forwards; }
+
+
+/* Card hover lift */
+.lift {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lift:hover {
+  transform: translateY(-2px);
+  /* Editorial elevation: a warm hairline + whisper, not a floating drop shadow. */
+  border-color: var(--blue-soft);
+  box-shadow: 0 4px 16px rgba(70, 60, 45, 0.07);
+}
+[data-theme="dark"] .lift:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); }
+
+/* Ghost button */
+.ghost-btn, .btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 8px 18px;
+  font-size: 16px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.ghost-btn:hover, .btn-ghost:hover { border-color: var(--blue); color: var(--blue); background: rgba(37,99,235,0.04); }
+[data-theme="dark"] .ghost-btn:hover, [data-theme="dark"] .btn-ghost:hover { background: rgba(79,163,206,0.10); }
+
+/* Lit rating stars (US-004): trust-gold in light (3.99:1 — meets the 3:1 graphics
+   bar on white); stays bright star-gold in dark, where #f5b400 passes. */
+.star-lit { color: var(--trust-gold); }
+[data-theme="dark"] .star-lit { color: var(--star-gold); }
+
+/* Destructive TEXT (US-012): --red-deep passes as text in light (#9b3535) but its
+   dark value (#b45050) is a fill shade — only 2.91:1 on the dark card. Dark-theme
+   red TEXT uses the existing semantic --red-error (5.2:1). Fills keep --red-deep. */
+.danger-text { color: var(--red-deep); }
+[data-theme="dark"] .danger-text { color: var(--red-error); }
+
+/* Primary button (non-shimmer) */
+.primary-btn {
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 9px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.primary-btn:hover  { background: var(--blue-dark); }
+.primary-btn:active { transform: scale(0.96); }
+.primary-btn:disabled { background: var(--btn-disabled); cursor: not-allowed; }
+
+/* Apple pill primary button */
+.btn-primary {
+  background: var(--action-fill);
+  color: var(--action-ink);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 11px 22px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Confirm / save button — positive submit actions. Blue per the action grammar
+   (blue = actions, green = achieved states); class name kept as a semantic alias. */
+.btn-confirm {
+  background: var(--action-fill);
+  color: var(--action-ink);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 11px 22px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-confirm:hover { opacity: 0.85; }
+.btn-confirm:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Danger button — red, for destructive / report actions */
+.btn-danger {
+  background: var(--red-deep);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 8px 18px;
+  font-size: 16px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-danger:hover { opacity: 0.85; }
+.btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Text button — tertiary, no background or border */
+.btn-text {
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 8px 18px;
+  font-size: 16px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--blue-deep);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-text:hover { opacity: 0.65; }
+
+/* ─── Touch targets (accessibility) ───────────────────────────────────────
+   Floor the pill buttons at 44px tall (WCAG 2.5.5 / Apple HIG) for older users,
+   and center their content. Scoped to these real buttons so inline link-style
+   buttons (e.g. Terms/Privacy inside a sentence) are unaffected. */
+.ghost-btn, .btn-ghost, .primary-btn, .btn-primary, .btn-confirm, .btn-danger, .btn-text {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Input field */
+.field {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  display: block;
+}
+.field:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(79, 163, 206, 0.22);   /* brand sky, not the legacy #0066cc */
+}
+.field::placeholder { color: var(--ink-4); }
+
+/* Card base */
+.card {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+}
+
+/* Status pills — 13px is the fine-print floor (--text-xs); never below */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/* ─── Streaks check-in on phones ─── */
+@media (max-width: 640px) {
+  .streaks-right { padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px)) !important; justify-content: flex-start !important; min-height: calc(100svh - 60px); }
+
+  /* Compact the cards so greeting, the check-in and the streak land in one
+     thumb-reachable screen. */
+  .streaks-greeting { margin-bottom: 4px !important; }
+  .streaks-heading  { margin-bottom: 18px !important; }
+  .streak-card      { padding: 24px 20px !important; margin-bottom: 14px !important; }
+  .streak-number    { font-size: 64px !important; margin: 10px 0 2px !important; }
+  .streak-dot       { width: 30px !important; height: 30px !important; }
+}
+
+/* The turtle logo PNG carries its own white background — invisible on light
+   surfaces. On the night canvas, round it so it reads as the same white
+   app-icon badge the login hero introduced (light mode is untouched). */
+[data-theme="dark"] img[src="/logo.png"] { border-radius: 10px; }
+
+/* Landing page canvas — warm paper with a whisper of sky top-right.
+   Night twin keeps the same composition over the charcoal. */
+.landing-canvas {
+  background:
+    radial-gradient(ellipse at 82% -8%, #E9F2F7 0%, transparent 42%),
+    linear-gradient(168deg, #FAF8F3 0%, #F4F1E9 100%);
+}
+[data-theme="dark"] .landing-canvas {
+  background:
+    radial-gradient(ellipse at 82% -8%, rgba(79, 163, 206, 0.10) 0%, transparent 42%),
+    linear-gradient(168deg, #201f1d 0%, #262523 100%);
+}
+
+/* Check-in celebration — the daily "peak". A gentle pop on the streak number.
+   Motion only; palette untouched. */
+@keyframes checkin-pop {
+  0%   { transform: scale(0.55); opacity: 0; }
+  55%  { transform: scale(1.14); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.checkin-pop { animation: checkin-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* ─── Two-column responsive grid (Trust fields, Emergency form) ─── */
+.two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 640px) { .two-col-grid { grid-template-columns: 1fr !important; } }
+
+/* ─── Three-column role grid (Register) ─── */
+.role-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+@media (max-width: 640px) { .role-grid { grid-template-columns: 1fr 1fr !important; } }
+
+/* ─── Register hero header ─── */
+.register-head  { padding: 40px 64px 36px; text-align: center; }
+.register-title { font-size: 56px; font-weight: 600; color: var(--ink); margin-bottom: 10px; letter-spacing: -0.5px; line-height: 1.05; font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; }
+.register-form-card { padding: 36px 32px; }
+@media (max-width: 640px) {
+  .register-head      { padding: 24px 20px 20px !important; }
+  .register-title     { font-size: 34px !important; }
+  .register-form-card { padding: 22px 16px !important; }
+}
+
+/* ─── Score card row (Trust page) ─── */
+.score-card-row { display: flex; align-items: center; gap: 40px; }
+@media (max-width: 640px) { .score-card-row { gap: 20px !important; } }
+
+/* ─── Dashboard tab bar — horizontally scrollable on mobile ─── */
+:root { --page: 760px; --gutter: 20px; --edge: var(--gutter); --side: 0px; }
+@media (max-width: 400px) { :root { --gutter: 16px; } }
+@media (min-width: 1025px) {
+  :root { --page: 1120px; --gutter: 40px; }
+  :root[data-side] { --gutter: 24px; --edge: clamp(24px, 9vw, 136px); --side: 256px; }
+  :root[data-side] .page-bar { padding-inline: var(--gutter); }
+}
+.page-bar, .page, .dash-content, .dash-tab-wrap {
+  padding-inline: max(var(--gutter), (100% - var(--page)) / 2);
+}
+.page, .dash-content { padding-inline: calc(var(--side) + max(var(--gutter), (100% - var(--side) - var(--page)) / 2)) max(var(--edge), (100% - var(--side) - var(--page)) / 2); }
+.page-bar img { margin-left: -7px; }
+[data-theme="dark"] .page-bar img { margin-left: 0; }
+.app-scroll-clear { background: var(--surface-pearl); }
+main, h1 { scroll-margin-top: 116px; }
+main:focus-visible { outline-offset: -2px; }
+.page { padding-block: 40px; }
+@media (min-width: 1025px) { :root[data-side] :is(.page, .dash-content) { padding-top: 24px; } }
+.dash-content { padding-block: 32px 40px; }
+.page-title { margin-bottom: 24px; font-size: var(--text-xl); line-height: 1.2; overflow-wrap: anywhere; text-wrap: balance; }
+.page-title:has(+ .page-lead) { margin-bottom: 8px; }
+.page-lead { margin-bottom: 24px; max-width: 38em; font-size: 17px; line-height: 1.5; color: var(--ink-slate); text-wrap: pretty; }
+.page-back {
+  display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 44px;
+  margin: -20px 0 8px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 16px/1.2 var(--font-body); color: var(--blue-deep); text-decoration: none;
+}
+.page-back::before {
+  content: ''; width: 9px; height: 9px; margin-left: 3px;
+  border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg);
+}
+@media (max-width: 360px) { .page-bar .sos-btn { padding: 4px 8px !important; line-height: 1.1; } }
+.note-page {
+  display: grid; place-content: center; grid-template-columns: minmax(0, 420px); box-sizing: border-box;
+  min-height: calc(100svh - 96px); padding: 24px var(--gutter);
+}
+.note-card {
+  padding: 36px 32px; background: var(--canvas); border: 1px solid var(--border); border-radius: 18px;
+  text-align: center; line-height: 1.5; color: var(--ink-deep);
+}
+.note-card img { margin: 0 auto 16px; }
+.note-card .page-title { margin-bottom: 12px; }
+.note-card form { text-align: left; }
+@media (max-width: 740px) {
+  .page { padding-block: 24px; }
+  .dash-content { padding-block: 20px 24px; }
+  .page-back { margin-top: -12px; }
+}
+.rows, .trust-page, .trust-score, .trust-people, .trust-profile, .cards, .cols, .col, .fields, .list-bar, .wide-in, .wide-a, .wide-b, .split, .split-side, .split-main { display: contents; }
+.profile-edit-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.boxes { margin-top: 4px; }
+@media (min-width: 1025px) {
+  .cards, .fields { display: grid !important; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .fields { align-items: start; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .cards:empty { display: none !important; }
+  .cards > * { margin: 0 !important; }
+  .rows, .lines { display: flex; flex-direction: column; gap: 12px; overflow-wrap: break-word; }
+  .rows:empty { display: none; }
+  .rows > *, .row, .lines > * { margin: 0 !important; }
+  .rows > :not(:has(> .row)) { padding: 16px 20px !important; }
+  .do, .person-do > *, .req .btn-row > *, .req-do > * { flex: 0 0 auto !important; box-sizing: border-box; width: auto !important; min-width: 148px; text-align: center; }
+  .person-do > *, .req-do > * { padding-inline: 10px !important; }
+  .req { display: flex; align-items: center; gap: 20px; }
+  .req-who { flex: 1; min-width: 0; }
+  .req-who > :not(:first-child):not(span) { min-width: 0; }
+  .req-who ~ * { flex-shrink: 0; margin-top: 0 !important; }
+  .req .req-do > * { min-width: 116px; }
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; }
+  .story > * { grid-column: 1; }
+  .story-do { grid-area: 1 / 2 / span 4; align-self: start; margin-top: 0 !important; }
+  .boxes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 32px; align-items: center; margin-top: 0; padding: 16px 20px !important; }
+  .boxes > * { margin: 0 !important; grid-column: 1; }
+  .boxes > p { font-size: 16px !important; }
+  .boxes > a { grid-area: 1 / 2 / span 3; font-size: 16px !important; }
+  .lines { margin-bottom: 16px; }
+  .lines > * { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; }
+  .lines > * > * { grid-column: 1; }
+  .lines > * > button { max-width: 300px; grid-area: 1 / 2 / span 3; align-self: center; margin: 0 !important; }
+  .lines > * > div { grid-column: 1 / -1; }
+  .note-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; }
+  .note-bar > p { max-width: none !important; margin: 0 !important; }
+  .note-bar > div { grid-area: 1 / 2 / span 2; align-self: center; }
+  .tie .wide-a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 20px; }
+  .tie .wide-a > * { margin-top: 0 !important; }
+  .tie .wide-b > :first-child { margin-top: 10px !important; padding-top: 12px !important; }
+  .tie .wide-a > :nth-child(n + 3) { grid-column: 1 / -1; margin-top: 12px !important; }
+  .trust-score { display: grid; gap: 12px; margin-bottom: 12px; }
+  .trust-score > * { margin: 0 !important; }
+  .trust-people { display: block; }
+  .list-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 4px; }
+  .list-bar > .seg-tabs { flex: 1 1 auto; max-width: 100%; }
+  .list-bar .seg-tab { white-space: nowrap; }
+  .list-search { flex: 0 1 260px; min-width: 200px; max-width: 420px; }
+  .near-bar { width: fit-content; }
+  .cards > .looking { grid-column: 1 / -1; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .btn-row > * { max-width: 220px; }
+  .btn-fit { flex-wrap: wrap; }
+  .btn-fit > * { flex: 0 0 auto !important; padding-inline: 14px !important; }
+  .guide-cols { margin-bottom: 12px; grid-template-columns: minmax(0, 1fr) !important; }
+  .btn-cap { width: auto !important; min-width: 240px; padding-inline: 24px !important; align-self: flex-start; }
+  .page p, .dash-content p { max-width: 640px; }
+  .page p.full, .dash-content p.full { max-width: none; }
+  .empty p { margin-inline: auto !important; }
+  .measure { display: block; max-width: 640px; }
+  .wide-b > .open-page { max-width: 420px; }
+  .streaks-right { padding-left: calc(36px + var(--side)) !important; }
+  .game-why, .game-skip > div { margin: 0 !important; text-align: left !important; }
+  .game-skip button { padding-left: 0 !important; }
+  .sheet-head { margin-top: 0 !important; }
+  .game-board { max-width: min(100%, calc((100svh - 200px) * .826)) !important; }
+  .wide-card { container: card / inline-size; }
+  .cards + .btn-cap, .cards + form { margin-top: 16px !important; }
+}
+@media (min-width: 1200px) {
+  .guide-list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+  .col { display: flex; flex-direction: column; gap: inherit; min-width: 0; }
+  .split { display: grid; grid-template: auto 1fr / minmax(300px, 32%) minmax(0, 1fr); gap: 20px 24px; align-items: start; }
+  .split-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-side { display: block; grid-column: 1; min-width: 0; }
+  .split-main { display: block; grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+  .split-main > :first-child, .split-main + .split-side > :first-child { margin-top: 0 !important; }
+  .beside { margin-top: 0 !important; }
+  .profile-edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .streaks-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; align-items: center; max-width: 936px !important; margin: auto; text-align: left !important; }
+  .streaks-in > .streaks-ask > div { text-align: left !important; }
+  .earner { display: grid; grid-template-columns: 27% minmax(0, 1fr); column-gap: 28px; }
+  .earner > * { grid-column: 1; }
+  .earner p { white-space: normal !important; }
+  .earner-bar { margin-bottom: 0 !important; }
+  .earner > .earner-parts, .earner > p { grid-area: 1 / 2 / span 2; align-self: center; margin: 0 !important; }
+  .earner-parts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; padding: 0 !important; border: 0 !important; }
+  .earner-parts p { margin: 0 !important; padding: 0 !important; }
+  .meter { flex-wrap: wrap; align-content: flex-start; gap: 6px 12px !important; padding: 0 0 4px !important; }
+  .meter > :first-child { width: 100% !important; }
+  .meter > :nth-child(2) { flex: 0 1 auto !important; }
+  .trust-groups { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px !important; }
+}
+@container card (min-width: 860px) {
+  .wide-card:not(.tie) > .wide-in { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; }
+  .wide-card:not(.tie) > .wide-in > .wide-a { display: block; min-width: 0; }
+  .wide-card:not(.tie) > .wide-in > .wide-b { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding-left: 28px; border-left: 1px solid var(--hairline); }
+  .wide-card:not(.tie) > .wide-in:has(> .wide-b:empty) { grid-template-columns: minmax(0, 1fr); }
+  .wide-card > .wide-in > .wide-b:empty { display: none; }
+  .wide-card > .wide-in.flip { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .wide-card > .wide-in.flip > .wide-b { align-content: start; }
+  .wide-card:not(.tie) > .wide-in > .wide-b > :first-child { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
+}
+.fold { margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--hairline); }
+.fold-btn {
+  width: 100%; min-height: 44px; padding: 8px 0; display: flex; align-items: center; gap: 8px;
+  font: 600 16px/1.25 var(--font-body); text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer;
+}
+.fold-btn > svg { flex-shrink: 0; color: var(--ink-slate); }
+.help-reason { font-size: var(--text-sm); font-weight: 500; color: var(--ink-slate); overflow-wrap: anywhere; }
+.fold-btn > .fold-arrow { margin-left: auto; transition: transform 150ms ease-out; }
+.fold-btn[aria-expanded="true"] > .fold-arrow { transform: rotate(180deg); }
+.fold-body:not([hidden]) { display: flex; flex-direction: column; gap: 10px; padding-bottom: 4px; }
+.dash-tab-wrap { display: flex; align-items: center; gap: 12px; }
+.side { position: sticky; top: 60px; height: 0; z-index: var(--z-sticky); }
+.side-in {
+  position: absolute; top: 0; left: 0;
+  box-sizing: border-box; width: var(--side); height: calc(100svh - 60px); padding: 20px 14px;
+  background: var(--canvas); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: thin;
+}
+.side-line { flex-shrink: 0; height: 1px; margin: 8px 12px; background: var(--border); }
+.side-link, .side .dash-tab-scroll > button {
+  position: relative; box-sizing: border-box; width: 100%; height: auto; min-height: 44px; padding: 8px 10px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px; flex-shrink: 0;
+  font: 500 16px/1.25 var(--font-body); letter-spacing: 0; text-align: left; white-space: normal; overflow-wrap: anywhere;
+  color: var(--ink); background: none; border: 0; border-radius: 10px; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+.side-link > svg, .side .dash-tab-scroll > button > svg { flex-shrink: 0; width: 20px; height: 20px; stroke: currentColor; }
+.side-link[aria-current], .side .dash-tab-scroll > button[aria-selected="true"] { background: var(--surface-2); color: var(--trust-gold); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) {
+  .side-link:not([aria-current]):hover, .side .dash-tab-scroll > button:not([aria-selected="true"]):hover { background: var(--hover-wash); }
+}
+button.side-link .side-arrow { margin-left: auto; color: var(--ink-slate); transition: transform 150ms ease-out; }
+.side-link[aria-expanded="true"] .side-arrow { transform: rotate(180deg); }
+.side-group:not([hidden]) { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; padding-left: 12px; }
+.side-link:focus-visible, .side .dash-tab-scroll > button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.side .dash-tab-wrap { flex-direction: column; align-items: stretch; gap: 8px; padding: 0; flex-shrink: 0; }
+.side .dash-tab-scroll { flex-direction: column; gap: 2px; margin: 0; overflow: visible; }
+.side .dash-tab-scroll > button:lang(ta), .side-link:lang(ta) { font-size: 15px; }
+.side .dash-tab-scroll > button::after { display: none; }
+.side .dash-tab-scroll > button > .dash-tab-badge { position: static; margin-left: auto; border: 0; flex-shrink: 0; }
+.side .dash-ask { justify-content: center; margin: 6px 0 0; }
+.side .dash-ask.side-link { justify-content: flex-start; margin: 0; }
+.dash-ask {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.dash-ask > svg { flex-shrink: 0; stroke: currentColor; }
+.dash-tab-scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  --tab-pad: 14px;
+  margin-left: calc(-1 * var(--tab-pad));
+  /* One row at every width: wrapping stacked the tabs two and three rows deep
+     (UI/UX audit 2026-11-17). Below 900px they go compact instead. */
+  flex-wrap: nowrap;
+  gap: 4px;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.dash-tab-scroll::-webkit-scrollbar { display: none; }
+.dash-tab-scroll:lang(ta) { --tab-pad: 8px; }
+.dash-tab-scroll:lang(ta) > button { font-size: 14px; }
+
+/* Plain tabs with an underline (owner call 2026-12-18: the boxed tabs and the
+   outlined Ask Help read as two different controls). No box, no fill: the open
+   tab is green with a green bar on the strip's bottom line. The elder's one
+   action, Ask Help, is the filled button beside the tabs. Frozen layout still holds (2026-12-11):
+   one weight for every state, each tab its natural width, badges absolute. */
+.dash-tab-scroll > button {
+  flex: 0 0 auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 var(--tab-pad);
+  margin: 0;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink-slate);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  transition: color 0.15s ease-out;
+}
+.dash-tab-scroll > button > svg { flex-shrink: 0; stroke: currentColor; }
+.dash-tab-scroll > button::after {
+  content: '';
+  position: absolute;
+  left: var(--tab-pad);
+  right: var(--tab-pad);
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+  transition: background-color 0.15s ease-out;
+}
+.dash-tab-scroll > button:hover { color: var(--ink); }
+.dash-tab-scroll > button[aria-selected="true"] { color: var(--trust-gold); }
+.dash-tab-scroll > button[aria-selected="true"]::after { background: var(--trust-gold); }
+/* The screen's one action keeps the action blue, open or not. */
+.dash-tab-scroll > button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -4px;
+  border-radius: 10px;
+}
+/* Count badge: red, on the tab's top-right corner so it never covers the
+   word. Absolute, so a count that loads late never moves a tab. */
+.dash-tab-badge {
+  position: absolute;
+  top: 2px;
+  right: calc(var(--tab-pad) - 20px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 2px solid var(--canvas);
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dash-tab-scroll > button:not(:has(> svg)) > .dash-tab-badge { position: static; }
+
+/* Narrow windows: the native tab-bar shape. The tabs share the row evenly with
+   the icon over the label. No tab gets narrower than its longest word; when a
+   language needs more room than the window has, the row scrolls sideways. */
+@media (max-width: 900px) {
+  .dash-tab-scroll { gap: 2px; margin-left: 0; }
+  .dash-tab-scroll > button {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 56px;
+    gap: 4px;
+    padding: 8px 4px 10px;
+    font-size: 14px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: center;
+  }
+  .dash-tab-scroll > button::after { left: 22%; right: 22%; }
+  .dash-tab-scroll > button:has(> svg) { flex-direction: column; }
+  .dash-tab-scroll > button:has(> svg) > .dash-tab-badge { top: 3px; right: auto; left: calc(50% + 2px); }
+}
+@media (max-width: 640px) {
+  .dash-tab-wrap { gap: 6px; }
+  .dash-tab-scroll { margin-left: -8px; }
+  .dash-tab-scroll:last-child { margin-right: -8px; }
+  .dash-tab-scroll > button { white-space: nowrap; overflow-wrap: normal; }
+  .dash-tab-scroll > button:not(:has(> svg)) { white-space: normal; }
+  .dash-ask {
+    flex-direction: column; justify-content: center; gap: 2px;
+    min-height: 52px; padding: 6px 12px; border-radius: 16px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .dash-tab-wrap { gap: 4px; }
+  .dash-tab-scroll { gap: 0; }
+  .dash-ask { padding-inline: 8px; }
+}
+
+/* ─── Dashboard segmented sub-filters ─── */
+.seg-tab { font-size: var(--text-sm); }
+.seg-tab-label { min-width: 0; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+@media (min-width: 1025px) { .seg-tab { flex: 0 1 auto !important; padding-inline: 18px !important; } }
+@media (max-width: 640px) {
+  .seg-tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .seg-tabs::-webkit-scrollbar { display: none; }
+  .seg-tab {
+    flex: 1 1 auto !important; min-width: min-content !important;
+    height: auto !important; min-height: 44px; margin-bottom: 0 !important;
+    font-size: 14px; line-height: 1.2; padding: 4px !important; gap: 5px !important;
+  }
+  .seg-tab-label { overflow-wrap: normal; }
+}
+
+/* ─── Card action buttons — comfortable tap targets on phones ─── */
+@media (max-width: 640px) {
+  .card-actions > button { height: auto !important; min-height: 44px; }
+}
+
+/* Tactile press on card action pills — physical feedback on tap (GPU-only). */
+.card-actions > button { transition: transform 0.1s ease-out; }
+.card-actions > button:active { transform: scale(0.97); }
+
+/* ─── Trust ladder stage labels ─── */
+/* 13px is the fine-print floor (--text-xs); in a card under 700px seven labels at
+   that size collide, so only the current stage shows — the bar + "Stage x of 7"
+   pill keep the position context. */
+.trust-ladder { container-type: inline-size; }
+.trust-ladder-stages { font-size: 13px; }
+@container (max-width: 700px) {
+  .tl-stage:not(.tl-stage-active) { display: none; }
+  .tl-stage-active {
+    left: calc(100% * var(--stage)) !important; right: auto !important;
+    transform: translateX(calc(-100% * var(--stage))) !important;
+  }
+}
+@container (max-width: 1000px) {
+  html:not([lang="en"]) .tl-stage:not(.tl-stage-active) { display: none; }
+}
+
+
+/* ─── ProfileEdit — mobile comfort ───
+   The card padding is an inline style, so these phone overrides
+   use !important (the same pattern as .two-col-grid above) to reclaim the wide
+   gutters. The identity header stacks: avatar + name stay on top, and the trust
+   badge drops to its own row so it never squeezes the name or the photo button. */
+@media (max-width: 640px) {
+  .pe-card    { padding: 20px 18px !important; }
+  .pe-idhead  { align-items: flex-start !important; gap: 16px !important; }
+  .pe-idtrust { flex-basis: 100%; margin-top: 2px; }
+}
+
+/* ─── Auth pages (Login / Register) responsive shell ─── */
+.auth-shell {
+  min-height: 100%; display: flex;
+  background:
+    radial-gradient(ellipse at 95% 0%, #EAF5FB 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 100%, #EBF6EE 0%, transparent 40%),
+    #faf8f3;
+}
+[data-theme="dark"] .auth-shell {
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(79, 163, 206, 0.10) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 100%, rgba(61, 139, 90, 0.08) 0%, transparent 40%),
+    var(--surface);
+}
+.auth-form {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 48px 64px;
+}
+.auth-hero {
+  flex: 0 0 50%; min-width: 0; box-sizing: border-box;
+  position: sticky; top: 0; align-self: flex-start;
+  height: 100vh; height: 100dvh; padding: 16px;
+}
+.auth-hero-frame {
+  position: relative; overflow: hidden; height: 100%;
+  display: flex; flex-direction: column;
+  border-radius: 24px; background: #181a19;
+}
+.auth-hero-photo { position: relative; flex: 1; min-height: 0; margin-bottom: -40px; }
+.auth-hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.auth-hero-photo::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(24, 26, 25, 0.78) 0, rgba(24, 26, 25, 0.6) 76px, rgba(24, 26, 25, 0) 150px),
+    linear-gradient(to top, #181a19 0, rgba(24, 26, 25, 0.86) 40px, rgba(24, 26, 25, 0) 170px);
+}
+.auth-hero-brand {
+  position: absolute; top: 32px; left: 0; right: 0; width: fit-content; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px; min-height: 44px;
+  color: #fff; text-decoration: none; white-space: nowrap;
+}
+.auth-hero-mark { width: 42px; height: 42px; flex-shrink: 0; filter: brightness(0) invert(1); }
+.auth-hero-name { font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -0.374px; }
+.auth-hero-tagline {
+  margin-left: 6px; padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, 0.45);
+  padding-top: 3px; font-family: var(--font-display); font-size: 19px; line-height: 25px;
+}
+.auth-hero-words { position: relative; display: grid; padding: 0 32px 40px; color: rgba(255, 255, 255, 0.94); }
+.auth-hero-text { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.auth-hero-text[aria-hidden] { visibility: hidden; }
+.auth-hero-text h1 { font-size: clamp(30px, 2.7vw, 46px); line-height: 1.12; color: #fff; text-wrap: balance; }
+.auth-hero-text h1 em { color: #bfe0c9; white-space: nowrap; }
+.auth-hero-text h1 svg { display: inline-block; margin-right: 0.2em; vertical-align: -0.1em; }
+.auth-hero-text p, .auth-hero-text li { font-size: 17px; line-height: 1.5; text-wrap: balance; }
+.auth-hero-text p { margin: 0; max-width: 460px; }
+.auth-hero-text ul {
+  list-style: none; margin: 0; padding: 0; width: 100%; max-width: 540px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.auth-hero-text li { padding: 0 12px; }
+.auth-hero-text li + li { border-left: 1px solid rgba(255, 255, 255, 0.22); }
+html[lang="ta"] .auth-hero-text ul { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+html[lang="ta"] .auth-hero-text li { line-height: 1.35; }
+html[lang="ta"] .auth-hero-text li + li { border-left: 0; }
+@media (max-width: 1100px) {
+  .auth-hero-words { padding-inline: 20px; }
+  .auth-hero-text ul { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .auth-hero-text li { line-height: 1.35; }
+  .auth-hero-text li + li { border-left: 0; }
+}
+@media (max-height: 480px) {
+  .auth-hero-text p, .auth-hero-text ul { display: none; }
+}
+
+.auth-top { margin-bottom: 24px; }
+.auth-form-body { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; }
+
+@media (max-width: 900px) {
+  .auth-shell { flex-direction: column; }
+  /* Mobile/tablet stacked view: drop the hero photo entirely — the form stands
+     on its own soft gradient background (Login & Register both share this). */
+  .auth-hero  { display: none !important; }
+  .auth-top { margin-top: auto; }
+  .auth-form-body { flex: 0 0 auto; margin-bottom: auto; }
+  .auth-form  { padding: 32px 20px calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+@media (max-width: 480px) {
+  .auth-form  { padding: 24px 16px; }
+  .auth-form .auth-card { padding: 28px 22px !important; border-radius: var(--radius-lg) !important; }
+  .auth-form h2 { font-size: 26px !important; }
+  /* Register page inner band — its inline padding 40px 64px is too wide on phones */
+  .auth-form > div > div { padding-left: 16px !important; padding-right: 16px !important; }
+}
+
+/* Long French and Tamil words wrap instead of leaving the screen. */
+h1, h2, h3 { overflow-wrap: break-word; }
+@media (max-width: 360px) {
+  .auth-form > div > div { padding-left: 0 !important; padding-right: 0 !important; }
+  .auth-form .auth-card { padding: 24px 16px !important; }
+  .auth-form [role="tab"], .auth-form [role="radio"] { min-width: 0; padding-inline: 4px; }
+}
+
+/* Register hero — widen on desktop only, so both people in the photo fit fully
+   under the cover crop. Mobile/tablet keep the shared .auth-hero behavior. */
+@media (min-width: 901px) {
+  .auth-hero--wide { flex: 0 0 52%; }
+}
+
+/* ── Global: prevent images from being dragged ───────────────────────── */
+/* Prevent image drag/save without blocking clicks: pointer-events:none was a
+   footgun (it silently disables any clickable image). Drag is still prevented
+   via -webkit-user-drag + the draggable="false" attributes on images. */
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ── Landing story slides ─────────────────────────────────────────────── */
+/* Exchange table (slide 6): the two role columns share grid rows so the
+   hairlines align across the center divider like real table rules; below
+   640px the sides stack as two complete mini-tables (header, have, need). */
+.landing-exchange {
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "e-head h-head"
+    "e-have h-have"
+    "e-need h-need";
+}
+
+@media (max-width: 640px) {
+  .landing-exchange {
+    grid-template-columns: 1fr;
+    grid-template-areas: "e-head" "e-have" "e-need" "h-head" "h-have" "h-need";
+  }
+  .landing-title  { font-size: min(32px, 8.4vw) !important; }
+}
+
+/* ── Landing page: one ordinary scrolling page ─────────────────────────────
+   Everything stands on one centre line, never closer than --gutter to the
+   window. On laptops the hero and sections keep a narrower --page than the top
+   bar, so the words stay at eye level (owner call 2026-12-27). Each part fills
+   one screen under the sticky top bar. The journey line stands on the right
+   edge (LandingTrail.jsx), inside the gutter. */
+.landing-page {
+  --page: 1040px; --gutter: 64px; --bar: 73px; --heading: 46px; --motto: 22px;
+  position: relative; height: 100%; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+}
+.landing-topbar {
+  position: sticky; top: 0; z-index: var(--z-nav);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px;
+  padding: 14px max(var(--gutter), (100% - var(--page)) / 2);
+  background: #FAF8F3;
+  border-bottom: 1px solid var(--border);
+}
+[data-theme="dark"] .landing-topbar { background: #201f1d; }
+.landing-auth { display: inline-flex; align-items: center; gap: 16px; }
+.landing-jump {
+  color: var(--trust-gold); font-weight: 600;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.landing-section:focus { outline: none; }
+
+.landing-hero, .landing-section {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; box-sizing: border-box;
+  min-height: calc(100svh - var(--bar)); scroll-margin-top: var(--bar);
+  padding: 40px max(var(--gutter), (100% - var(--page)) / 2);
+  text-align: center;
+}
+.landing-hero { padding-block: clamp(24px, 5svh, 40px); }
+.landing-hero-brand { margin-bottom: 20px; }
+.landing-hero-title {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; justify-items: start;
+  width: max-content; margin: 0 auto; white-space: nowrap;
+}
+.landing-hero-title * { transition: none; }
+.landing-hero-title > :first-child { justify-self: end; }
+.landing-hero-head p > span, .landing-hero-bond > span { line-height: 0; }
+.landing-hero-title > .landing-hero-bond { grid-column: 1 / -1; justify-self: center; font-size: 0.5em; line-height: 1.4; }
+.chain { width: 2.3em; height: 0.69em; margin: 0 0.28em; overflow: visible; transform: translateY(calc(0.345em - 0.5ex)); }
+.chain-way { transform-origin: 40px 12px; }
+.landing-hero-title--stack { grid-template-columns: auto; }
+.landing-hero-title--stack > * { justify-self: center !important; }
+.landing-hero-title--stack > .chain { width: 2em; height: 2em; margin: 0.12em 0; transform: none; }
+.landing-hero-title--stack .chain-way { transform: rotate(90deg); }
+.landing-intro {
+  font-size: clamp(20px, 1.9vw, 25px); line-height: 1.5; text-wrap: balance;
+  max-width: 33em; margin: 24px auto 30px;
+}
+
+.landing-roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.landing-role {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 0 22px;
+  border: 1.5px solid var(--blue-soft); border-radius: 9999px;
+  background: var(--canvas); color: var(--blue-deep);
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  font-size: var(--text-base); font-weight: 600; text-decoration: none;
+  transition: border-color 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.landing-role:hover { border-color: var(--blue); }
+.landing-try {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 20px 0 0;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif; font-size: var(--text-base); color: var(--ink-slate);
+}
+.demo-box {
+  display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; box-sizing: border-box;
+  border: 2px solid var(--blue-deep); border-radius: 10px; background: var(--blue-wash); color: var(--blue-deep);
+  font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background-color 150ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) { .demo-box:hover { background: var(--canvas); } }
+
+/* Each part reads as its own page: a hairline and a lot of air between them. */
+.landing-section { border-top: 1px solid var(--border); padding-block: clamp(32px, 7svh, 72px); }
+.landing-cards {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  margin-top: 36px; text-align: left;
+}
+.landing-climb {
+  --climb-logo: 160px; --rung: 13px;
+  display: flex; align-items: center; justify-content: center; gap: 88px; margin-top: 32px;
+}
+@media (min-width: 1025px) {
+  .landing-page {
+    --page: 1440px;
+    --text-base: clamp(18px, min(1.45vw, 2.5svh), 24px);
+    --heading: clamp(46px, min(3.9vw, 6.6svh), 72px);
+    --motto: clamp(22px, min(1.8vw, 3.2svh), 30px);
+  }
+  .landing-hero, .landing-section { --page: clamp(1040px, 64vw, 1240px); }
+  .landing-hero { padding-block: clamp(18px, 3svh, 40px); }
+  .landing-intro { font-size: clamp(20px, min(1.9vw, 3.6svh), 32px); }
+  .landing-cards svg { width: max(16px, .85em); height: max(16px, .85em); }
+  .landing-climb { --climb-logo: clamp(160px, 21svh, 230px); gap: clamp(88px, 9vw, 168px); }
+}
+
+/* The journey line: a window fixed to the right edge, vertically centred.
+   The tortoise sits in its middle; the track slides under it and fades out
+   at both ends. The window ignores taps; only the stops take them. */
+.landing-trail {
+  position: fixed; top: 50%; right: max(6px, env(safe-area-inset-right));
+  transform: translateY(-50%);
+  height: min(70vh, 520px); width: 44px;
+  z-index: var(--z-sticky); pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
+}
+.landing-trail-track { position: absolute; inset: 0; will-change: transform; transform: translateY(50%); }
+.landing-trail-line {
+  position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); width: 2px;
+  border-radius: 9999px;
+}
+.landing-trail-stop {
+  position: absolute; left: 50%; transform: translate(-50%, -50%);
+  pointer-events: auto; border: none; background: transparent; cursor: pointer;
+  padding: 18px; display: inline-flex; /* 44px tap target around an 8px dot */
+}
+.landing-trail-stop > span {
+  display: block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--dot-idle);
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.landing-trail-bloom {
+  position: absolute; left: calc(50% - 14px); top: calc(100% - 14px);
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--green-deep); pointer-events: none;
+}
+.landing-trail-flip {
+  position: absolute; top: calc(50% - 16px); left: 50%; margin-left: -16px;
+  width: 32px; height: 32px; transform: rotate(180deg);
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (min-width: 1025px) and (max-height: 1000px) { .landing-section { padding-block: 20px; } }
+@media (min-width: 941px) and (max-height: 790px) {
+  .landing-section { padding-block: 20px; }
+  .landing-climb { --rung: 6px; margin-top: 16px; }
+}
+@media (min-width: 941px) and (max-height: 700px) {
+  .landing-hero-brand { margin-bottom: 12px; }
+  .landing-intro { margin-block: 16px 22px; }
+  .landing-section { padding-block: 16px; }
+}
+@media (min-width: 1025px) and (max-height: 700px) { .landing-title { font-size: 36px !important; } }
+@media (max-width: 940px) {
+  .landing-cards { grid-template-columns: minmax(0, 480px); justify-content: center; }
+  .landing-climb { --climb-logo: 112px; flex-direction: column; gap: 20px; }
+}
+@media (max-width: 740px) {
+  .landing-page { --gutter: 20px; --bar: 117px; }
+  .landing-topbar { padding-block: 10px; column-gap: 8px; }
+  .landing-auth { order: 1; margin-left: auto; gap: 8px; }
+  .landing-topbar > nav { order: 2; flex-basis: 100%; margin-left: 0 !important; }
+  .landing-hero-brand { display: none; }
+  .landing-hero { min-height: 0; align-content: start; padding-block: 32px 48px; }
+  .landing-section { min-height: 0; padding-block: 72px; }
+  .landing-trail { display: none; }
+}
+@media (max-width: 400px) {
+  .landing-page { --gutter: 16px; }
+  .landing-auth > :last-child { padding-inline: 14px !important; }
+  .landing-hero { padding-top: 16px; }
+}
+
+/* ── Floating "Give Feedback" button ──────────────────────────────────────
+   Desktop: a labelled pill. Mobile: collapse to a compact circular icon FAB so
+   it stops overlapping cards in the bottom-right, and lift it above the iOS
+   home-indicator / gesture bar via the safe-area inset. */
+/* The Ask AI helper owns the primary bottom-right slot, so the feedback pill is
+   lifted to stack just above it. */
+/* ── Shared FAB stack ─────────────────────────────────────────────────────
+   One fixed container owns the bottom-right corner; the Feedback and Ask AI
+   pills are static flex children inside it. Alignment and spacing are
+   structural — the pills can never drift apart or overlap again. */
+.fab-stack {
+  position: fixed;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  right: calc(28px + env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  z-index: var(--z-fab);
+}
+@media (max-width: 1024px) {
+  body:has(.pe-savebar) .fab-stack { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+body:has(.chat-thread) .fab-stack { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 640px) {
+  body:has(.chat-thread) .fab-stack { bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+}
+.chat-thread main.chat-row { padding-bottom: 88px !important; }
+/* Left variant — Give Feedback lives bottom-left near Play Peekaboo. */
+.fab-stack--left {
+  right: auto;
+  left: calc(28px + env(safe-area-inset-left, 0px));
+  align-items: flex-start;
+}
+@media (max-width: 640px) {
+  .fab-stack {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    gap: 10px;
+  }
+  .fab-stack--left {
+    right: auto;
+    left: calc(16px + env(safe-area-inset-left, 0px));
+  }
+  .feedback-fab {
+    padding: 0 !important;
+    width: 52px;
+    height: 52px;
+    gap: 0 !important;
+  }
+  .feedback-fab-label { display: none; }
+}
+
+/* ── "Ask AI" tortoise helper — FAB + chat panel, bottom-right (primary) ── */
+/* .ask-ai-fab position comes from the shared .fab-stack container above. */
+@media (max-width: 640px) {
+  body:has(.auth-shell, .landing-canvas) .ask-ai-fab { padding: 8px !important; }
+  body:has(.auth-shell, .landing-canvas) .ask-ai-fab-label { display: none; }
+}
+@media (min-width: 901px) {
+  body:has(.auth-shell) .fab-stack { right: calc(12px + env(safe-area-inset-right, 0px)); }
+}
+@media (min-width: 901px) and (max-width: 1439px) {
+  body:has(.auth-shell) .fab-stack { right: calc(6px + env(safe-area-inset-right, 0px)); }
+  body:has(.auth-shell) .ask-ai-fab { padding: 8px !important; }
+  body:has(.auth-shell) .ask-ai-fab-label { display: none; }
+}
+@media (min-width: 1440px) and (max-width: 1799px) {
+  html:not([lang="en"]) body:has(.auth-shell) .ask-ai-fab { padding: 8px !important; }
+  html:not([lang="en"]) body:has(.auth-shell) .ask-ai-fab-label { display: none; }
+}
+.ask-ai-panel {
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  right: calc(24px + env(safe-area-inset-right, 0px));
+  width: min(384px, calc(100vw - 32px));
+  height: min(564px, calc(100dvh - 130px));
+}
+@media (max-width: 640px) {
+  /* On phones the panel becomes a near-full-width bottom sheet. */
+  .ask-ai-panel {
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: min(78dvh, 620px);
+  }
+}
+
+/* ── Floating "Play Peekaboo" button (mirrors the feedback FAB, bottom-left) ──
+   Same story: full pill on desktop, compact circular icon on mobile so it stops
+   overlapping form fields / cards, lifted above the gesture bar. */
+.peekaboo-fab {
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  left: calc(28px + env(safe-area-inset-left, 0px));
+}
+@media (max-width: 640px) {
+  .peekaboo-fab {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    left: calc(16px + env(safe-area-inset-left, 0px)) !important;
+    padding: 0 !important;
+    width: 52px;
+    height: 52px;
+    gap: 0 !important;
+  }
+  .peekaboo-fab-label { display: none; }
+}
+
+/* ── Fixed cookie notice — lift above the gesture bar on mobile ── */
+.cookie-notice {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Room at the end of every scrolling page so its last buttons scroll clear
+   of the Ask AI pill. Landing, chat and game opt out via ScrollShell. */
+.app-scroll-clear::after {
+  content: '';
+  display: block;
+  height: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Chat header (Messages) — compact on small screens ─────────────────────
+   At phone widths the Back text + 44px avatar + name + trust pill + Report
+   button are too much for one row, so the trust pill wraps to 2–3 lines. Trim
+   padding/gap, shrink the avatar, drop the "Back" word (keep the chevron) and
+   keep the pill on one line so the header reads cleanly. */
+@media (max-width: 640px) {
+  .chat-header { padding: 10px 12px !important; gap: 10px !important; }
+  .chat-header .chat-back-label { display: none; }
+  .chat-header .chat-avatar { width: 38px !important; height: 38px !important; }
+  .chat-header .chat-trust-pill { max-width: 100%; border-radius: 14px !important; }
+  .chat-header .chat-trust-pill > span { min-width: 0; overflow-wrap: anywhere; }
+  .chat-header .chat-trust-pill > span:first-child { min-width: 7px; }
+  .chat-header .chat-report { padding: 6px 12px !important; }
+
+  /* "Enter to send · Shift+Enter for new line" is keyboard advice — phones
+     have a Send button instead, so the hint is noise there. */
+  .chat-kbd-hint { display: none; }
+  .chat-send-btn { margin-bottom: 6px !important; }
+
+  /* Inbox rows: the trust pill used to shrink to 10px to spare the name, but
+     that broke the 13px fine-print floor. The name row now wraps instead
+     (flexWrap in MessagesInbox), so the pill keeps readable type and just
+     drops under the name when space runs out. */
+  .inbox-trust-pill { padding: 1px 7px !important; }
+}
+
+.person-link { color: inherit; text-decoration: none; }
+.trust-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; }
+.person-photo { display: inline-flex; flex-shrink: 0; border-radius: 50%; }
+@media (hover: hover) and (pointer: fine) { .person-link:hover, .trust-link:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.inbox-row { background: var(--canvas); transition: background 150ms ease-out; }
+.inbox-row:is([aria-current], [data-open]) { background: var(--slate-tint); }
+@media (hover: hover) and (pointer: fine) { .inbox-row:not([aria-current], [data-open]):hover { background: var(--hover-wash); } }
+.inbox-open { position: absolute; inset: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.inbox-row .person-link { position: relative; z-index: 1; }
+.chat-page header :is(.person-link:not(.person-photo), .chat-trust-pill) { position: relative; }
+.chat-page header :is(.person-link:not(.person-photo), .chat-trust-pill)::after { content: ''; position: absolute; inset: -8px 0 -2px; }
+.chat-page header .chat-trust-pill::after { inset: -2px 0 -10px; }
+.chat-page, .chat-panes { display: contents; }
+.chat-thread { height: 100svh; }
+@media (min-width: 1025px) {
+  .list-bar:has(> .inbox-tabs) { margin-bottom: 16px; }
+  .list-bar > .inbox-tabs { flex: 1; margin-bottom: 0 !important; }
+  .list-bar > .list-search > div { margin-bottom: 0 !important; }
+  .chat-page { --page: 1400px; display: flex; flex-direction: column; height: 100%; background: var(--surface-pearl); }
+  .chat-panes {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); background: var(--canvas);
+    margin-inline: calc(var(--side) + max(var(--gutter), (100% - var(--side) - var(--page)) / 2)) max(var(--edge), (100% - var(--side) - var(--page)) / 2);
+    border-inline: 1px solid var(--border);
+  }
+  .chat-list { display: flex; flex-direction: column; min-height: 0; }
+  .chat-list-top { padding: 20px 16px 0; }
+  .chat-list-top .page-title { margin-bottom: 14px; }
+  .chat-list-top .inbox-tabs { margin-bottom: 0 !important; }
+  .chat-list .seg-tabs { gap: 0 !important; flex-wrap: wrap; }
+  .chat-list .seg-tab { flex: 1 0 auto !important; gap: 4px !important; padding-inline: 4px !important; white-space: nowrap; }
+  .chat-list .seg-tab-badge { min-width: 20px !important; height: 20px !important; padding: 0 5px !important; }
+  .chat-list .seg-tab:lang(ta) { font-size: 14px; padding-inline: 3px !important; }
+  .chat-list-rows { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 20px; }
+  .chat-list-rows > * { flex-shrink: 0; }
+  .chat-list-rows > .inbox-row { padding: 12px 11px !important; }
+  .chat-list-rows > .inbox-row:focus-visible { outline-offset: -3px; }
+  .chat-list-rows > :not(.inbox-row) { margin: 6px 0 0 12px !important; }
+  .chat-list .inbox-chevron, .chat-back { display: none !important; }
+  .chat-thread { height: auto; min-height: 0; }
+  .chat-thread > div { border-right: 0 !important; }
+  .chat-row { padding-inline: 20px !important; }
+}
+@media (min-width: 1201px) { .account-more { display: none; } }
+@media (min-width: 1025px) and (max-width: 1200px) {
+  .chat-page { --side: 0px; --edge: var(--gutter); }
+  .chat-page > .side { display: none; }
+}
+
+/* ─── Reduced motion ──────────────────────────────────────────────────────
+   Respect the OS "Reduce Motion" accessibility setting. Important for older
+   users and anyone prone to motion discomfort (vestibular issues). We near-zero
+   the duration rather than `animation: none` on purpose: entrance reveals like
+   .bf start at opacity:0 and rely on the animation to fade in, so `none` would
+   leave that content invisible — collapsing the duration lets it resolve
+   instantly to its final, visible frame. Colors, gradients, shadows and layout
+   are untouched; only motion is removed. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Skip to main content (accessibility) ────────────────────────────────
+   First tab stop on every page. Sits off-screen until keyboard focus lands on
+   it, then drops in as a solid pill above all chrome — WCAG 2.4.1. Pointer
+   users never see it. */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: var(--z-skip);
+  transform: translateY(-250%);
+  background: var(--canvas);
+  color: var(--blue-deep);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 12px 20px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-menu);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* ─── Keyboard focus visibility (accessibility) ───────────────────────────
+   A clear focus ring on every interactive element for keyboard/switch users.
+   :focus-visible only triggers for keyboard navigation (never on mouse click),
+   so the look is unchanged for pointer users. Inputs keep their own focus glow;
+   this adds the ring buttons/links were missing. */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* A box whose inner input has no border of its own shows the ring instead. */
+.focus-wrap:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.focus-wrap input:focus-visible { outline: none; }
+
+/* The SOS countdown on pages without the top bar, so it can always be stopped. */
+.sos-float {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: var(--z-modal);
+  max-width: calc(100vw - 24px); min-height: 48px; padding: 10px 24px;
+  border: 2px solid var(--danger-ink); border-radius: 9999px;
+  background: var(--canvas); color: var(--danger-ink);
+  font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+body:has(.sos-btn) .sos-float { display: none; }
+
+.signed-out-notice {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px;
+  padding: 12px 20px; background: var(--canvas); color: var(--ink);
+  border-bottom: 1px solid var(--border); font-size: 16px; line-height: 1.4;
+}
+
+/* Screen-reader-only text: a heading the eye does not need (the auth switcher
+   already names the page) but a screen reader still announces. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+@media (min-width: 1025px) {
+  .dash-title.dash-title {
+    position: static; width: auto; height: auto; margin: 0 0 4px; overflow: visible; clip: auto; clip-path: none; white-space: normal;
+    font-size: var(--text-xl); line-height: 1.2; text-wrap: balance;
+  }
+  .tab-band { position: static !important; background: none !important; border: 0 !important; }
+  .tab-band .dash-tab-wrap { padding-inline: calc(var(--side) + max(var(--gutter), (100% - var(--side) - var(--page)) / 2)) max(var(--edge), (100% - var(--side) - var(--page)) / 2); }
+}
+
+/* Notifications page, and the room its bell takes in a narrow top bar. */
+.notice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.notice-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; min-height: 44px; color: var(--ink); text-decoration: none; background: var(--canvas); border: 1px solid var(--border); border-radius: 18px; transition: background 150ms ease-out; }
+.notice-row.is-new { background: var(--blue-wash); }
+.notice-row:focus-visible { outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .notice-row:hover { background: var(--hover-wash); } }
+.notice-icon { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.notice-title { display: block; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.notice-row.is-new .notice-title { font-weight: 600; }
+.notice-body { display: block; font-size: var(--text-sm); color: var(--ink-slate); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notice-time { font-size: var(--text-sm); color: var(--ink-slate); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { a.nav-trust { display: none !important; } }

@@ -1,0 +1,95 @@
+// "What I pass on" is an elder-only page reached from the navigation, not a
+// sixth dashboard tab: below 640px the dashboard tab strip becomes a two-column
+// grid and its TabIcon has no default branch, so a new tab there renders with no
+// icon at all. It has to be reachable from both the desktop account menu and the
+// mobile drawer, or half the people who own the page cannot find it. The top bar
+// holds only icons beside SOS (owner call 2026-12-22), so it lives in the menu.
+//
+// In the navigation it is called "My boxes" — what she has, in her words — while
+// the page itself keeps its title. These tests assert the nav label, not the page
+// heading, so the two can be worded for their own places.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+
+const authUser = { current: { role: 'ELDER', name: 'Margaret', username: 'margaret' } }
+
+vi.mock('../api/axios', () => ({
+  default: { get: vi.fn().mockResolvedValue({ data: {} }), post: vi.fn().mockResolvedValue({ data: {} }) },
+}))
+vi.mock('../context/useAuth', () => ({
+  useAuth: () => ({ user: authUser.current, logout: vi.fn() }),
+}))
+vi.mock('../context/useToast', () => ({
+  useToast: () => ({ toast: { success: vi.fn(), error: vi.fn() } }),
+}))
+vi.mock('../context/useTheme', () => ({
+  useTheme: () => ({ theme: 'day', toggleTheme: vi.fn() }),
+}))
+
+import NavBar from './NavBar'
+import { SosProvider } from '../context/SosContext'
+
+const setWidth = (px) => {
+  window.innerWidth = px
+  window.dispatchEvent(new Event('resize'))
+}
+
+const renderNav = () => render(<MemoryRouter><SosProvider><NavBar /></SosProvider></MemoryRouter>)
+
+describe('NavBar — the way in to What I pass on', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    authUser.current = { role: 'ELDER', name: 'Margaret', username: 'margaret' }
+  })
+
+  afterEach(() => setWidth(1024))
+
+  it('offers it in the laptop side menu, not in the account menu', async () => {
+    const user = userEvent.setup()
+    setWidth(1280)
+    renderNav()
+    const side = within(screen.getByRole('navigation', { name: 'Menu' }))
+    expect(side.queryByRole('link', { name: /my boxes/i })).not.toBeInTheDocument()
+    await user.click(side.getByRole('button', { name: 'Family' }))
+    expect(side.getByRole('link', { name: /my boxes/i })).toHaveAttribute('href', '/what-i-pass-on')
+    await user.click(screen.getByRole('button', { name: /account/i }))
+    expect(await screen.findByRole('menuitem', { name: 'Profile' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: /my boxes/i })).not.toBeInTheDocument()
+  })
+
+  it('keeps only icons for messages and trust score in the desktop top bar', async () => {
+    setWidth(1280)
+    renderNav()
+    expect(await screen.findByRole('link', { name: /^messages/i })).toHaveAttribute('href', '/messages')
+    expect(screen.getByRole('link', { name: 'Trust Score' })).toHaveAttribute('href', '/trust')
+    expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Trust Score')).not.toBeInTheDocument()
+  })
+
+  it('shows no trust score icon to a family member', async () => {
+    authUser.current = { role: 'FAMILY', name: 'Sarah', username: 'sarah' }
+    setWidth(1280)
+    renderNav()
+    await screen.findByRole('link', { name: /^messages/i })
+    expect(screen.queryByRole('link', { name: 'Trust Score' })).not.toBeInTheDocument()
+  })
+
+  it('offers it in the mobile drawer', async () => {
+    const user = userEvent.setup()
+    setWidth(390)
+    renderNav()
+    await user.click(screen.getByRole('button', { name: /^menu$/i }))
+    expect(await screen.findByRole('link', { name: /my boxes/i })).toHaveAttribute('href', '/what-i-pass-on')
+  })
+
+  it('does not offer it to a helper, whose page it is not', async () => {
+    const user = userEvent.setup()
+    authUser.current = { role: 'HELPER', name: 'Priya', username: 'priya' }
+    setWidth(390)
+    renderNav()
+    await user.click(screen.getByRole('button', { name: /^menu$/i }))
+    expect(screen.queryByRole('link', { name: /my boxes/i })).not.toBeInTheDocument()
+  })
+})

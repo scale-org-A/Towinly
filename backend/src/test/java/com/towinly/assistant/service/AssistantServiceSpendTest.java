@@ -1,0 +1,123 @@
+package com.towinly.assistant.service;
+
+import com.towinly.assistant.dto.ChatRequest;
+import com.towinly.assistant.guide.GuideRetriever;
+import com.towinly.common.service.TrustScoreService;
+import com.towinly.connection.service.ConnectionService;
+import com.towinly.need.repository.NeedRepository;
+import com.towinly.profile.service.ProfileService;
+import com.towinly.streak.service.StreakService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/** Every answer that reaches a person is booked; a failed call books nothing. */
+class AssistantServiceSpendTest {
+
+    private LlmClient llm;
+    private AssistantSpend spend;
+    private AssistantService service;
+
+    @BeforeEach
+    void setUp() {
+        llm = mock(LlmClient.class);
+        when(llm.isConfigured()).thenReturn(true);
+        spend = mock(AssistantSpend.class);
+        service = new AssistantService(
+                llm,
+                mock(ProfileService.class),
+                mock(StreakService.class),
+                mock(ConnectionService.class),
+                mock(NeedRepository.class),
+                mock(TrustScoreService.class),
+                spend,
+                mock(AssistantTools.class, call -> "No family linked."),
+                mock(GuideRetriever.class));
+    }
+
+    private static ChatRequest ask(String message) {
+        ChatRequest r = new ChatRequest();
+        r.setMessage(message);
+        return r;
+    }
+
+    @Test
+    void anAnsweredQuestion_isBookedWithItsTokensLanguageAndUser() {
+        // Signed in, so the tool-enabled call is the one that answers.
+        when(llm.complete(anyString(), anyList(), any(), any(), anyBoolean()))
+                .thenReturn(Optional.of(new LlmReply("Bonjour.", 4000, 120, 3800)));
+        UUID user = UUID.randomUUID();
+
+        String reply = service.answer(ask("Quel est mon score?"), user, "fr");
+
+        assertThat(reply).isEqualTo("Bonjour.");
+        ArgumentCaptor<LlmReply> booked = ArgumentCaptor.forClass(LlmReply.class);
+        verify(spend).record(booked.capture(), eq("fr"), eq(user), anyLong());
+        assertThat(booked.getValue().totalTokens()).isEqualTo(4120);
+    }
+
+    @Test
+    void aFailedCall_booksNothing() {
+        when(llm.complete(anyString(), any())).thenReturn(Optional.empty());
+
+        service.answer(ask("Hello"), null, "en");
+
+        verify(spend, never()).record(any(), anyString(), any(), anyLong());
+    }
+
+    @Test
+    void anUnreadableQuestion_neverReachesTheModel_soBooksNothing() {
+        service.answer(ask("​​"), null, "en");
+
+        verify(llm, never()).complete(anyString(), any());
+        verify(spend, never()).record(any(), anyString(), any(), anyLong());
+    }
+
+    @Test
+    void aCallThatTimedOut_isChargedButNotBookedAsAnswered() {
+        when(llm.complete(anyString(), any())).thenReturn(Optional.of(LlmReply.unanswered(5996)));
+
+        assertThat(service.answer(ask("Hello"), null, "en")).startsWith("Sorry");
+
+        verify(spend).recordUnanswered(5996, null);
+        verify(spend, never()).record(any(), anyString(), any(), anyLong());
+    }
+
+    @Test
+    void whenTheSecondCallOfAToolQuestionTimesOut_bothCallsAreCharged() {
+        UUID user = UUID.randomUUID();
+        when(llm.complete(anyString(), anyList(), any(), any(), anyBoolean()))
+                .thenReturn(Optional.of(new LlmReply("", 4000, 20, 0,
+                        java.util.List.of(new LlmReply.ToolCall("c1", "get_my_family", "{}")))))
+                .thenReturn(Optional.of(LlmReply.unanswered(5000)));
+
+        assertThat(service.answer(ask("Who is my family?"), user, "en")).startsWith("Sorry");
+
+        verify(spend).recordUnanswered(5000, user);
+        verify(spend).record(any(), eq("en"), eq(user), anyLong());
+    }
+
+    @Test
+    void aFailedCall_isNotChargedEither() {
+        when(llm.complete(anyString(), any())).thenReturn(Optional.empty());
+
+        service.answer(ask("Hello"), null, "en");
+
+        verify(spend, never()).recordUnanswered(org.mockito.ArgumentMatchers.anyInt(), any());
+    }
+}

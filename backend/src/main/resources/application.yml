@@ -1,0 +1,195 @@
+spring:
+  autoconfigure:
+    exclude: ${SPRING_AUTOCONFIGURE_EXCLUDE:org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration}
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/towin}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:postgres}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:}}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      data-source-properties:
+        logServerErrorDetail: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:${SPRING_REDIS_HOST:localhost}}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      connect-timeout: 1000ms
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:placeholder}
+            client-secret: ${GOOGLE_CLIENT_SECRET:placeholder}
+            scope: openid,email,profile
+        provider:
+          google:
+            issuer-uri: https://accounts.google.com
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+  access-key: ${AWS_ACCESS_KEY:dummy}
+  secret-key: ${AWS_SECRET_KEY:dummy}
+  s3:
+    bucket: ${AWS_S3_BUCKET:towin-photos}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  admin:
+    # Admin account is created/reconciled at startup from these values (source of
+    # truth) — no admin credential lives in the repo. Leave blank to skip.
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  oauth:
+    frontend-redirect: ${APP_OAUTH_FRONTEND_REDIRECT:http://localhost:5173}
+  mail:
+    from: ${MAIL_FROM:${MAIL_USERNAME:}}
+    from-name: ${MAIL_FROM_NAME:Towinly}
+    verify-base-url: ${APP_VERIFY_BASE_URL:http://localhost:5173}
+    brevo-api-key: ${BREVO_API_KEY:}
+  kafka:
+    enabled: ${APP_KAFKA_ENABLED:false}
+  redis:
+    enabled: ${APP_REDIS_ENABLED:false}
+  demo:
+    # Idempotent, additive demo content (accounts, trust stages, needs,
+    # messages, reviews) so the demo is always alive. Safe on every boot.
+    seed-enabled: ${APP_DEMO_SEED_ENABLED:true}
+    # On each boot, wipe data visitors left on the public demo accounts and
+    # re-seed the clean minimal set (one of each type). Set false to keep it.
+    reset-enabled: ${APP_DEMO_RESET_ENABLED:true}
+    # Event-driven, not a timer: a demo account is reverted to the baseline only
+    # after a visitor changes it. This is the quiet period (ms) to wait after the
+    # last change before reverting, so an active visitor keeps their changes and
+    # everything resets once they go idle. Default 300000 = 5 minutes.
+    reset-delay-ms: ${APP_DEMO_RESET_DELAY_MS:300000}
+
+twilio:
+  account-sid: ${TWILIO_ACCOUNT_SID:}
+  auth-token: ${TWILIO_AUTH_TOKEN:}
+  from-number: ${TWILIO_FROM_NUMBER:}
+
+posthog:
+  api-key: ${POSTHOG_API_KEY:}
+  host: ${POSTHOG_HOST:https://us.i.posthog.com}
+
+nominatim:
+  base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
+  user-agent: ${NOMINATIM_USER_AGENT:Towinly/1.0 (agharsha.anbu@gmail.com)}
+
+# Postal-code geocoder (free, no key). OSM/Nominatim can't resolve Canadian
+# postcodes and mislocates bare US zips, so postcode-shaped queries go here first.
+zippopotam:
+  base-url: ${ZIPPOPOTAM_BASE_URL:https://api.zippopotam.us}
+
+# "Ask AI" tortoise help assistant. OpenAI's Chat Completions API by default, on
+# the same OPENAI_API_KEY as the embeddings below: one vendor, one key. Any
+# vendor that copies the shape works through LLM_BASE_URL + LLM_API_KEY. The key
+# lives ONLY here (env var) — never in the browser or the repo. Blank key or
+# enabled=false makes the assistant reply with a graceful "not available" message
+# instead of calling out. Groq's free tier served this until 2026-10-27; its 8,000
+# tokens a minute could not carry one 6,500-token question after another.
+llm:
+  api-key: ${LLM_API_KEY:${OPENAI_API_KEY:}}
+  base-url: ${LLM_BASE_URL:https://api.openai.com/v1}
+  model: ${LLM_MODEL:gpt-6-luna}
+  enabled: ${LLM_ENABLED:true}
+  # gpt-6-luna calls tools on Chat Completions only with reasoning off, and off is
+  # also the quickest answer. Set blank for a model that rejects the field.
+  reasoning-effort: ${LLM_REASONING_EFFORT:none}
+
+# Ask AI is public and every answer costs money, so spending is capped as well as
+# throttled. Per-visitor limits live in AssistantRateLimiter; this is the
+# whole-service ceiling that a flood from rotating IPs cannot dodge. Raise it in
+# Railway if real usage ever approaches it — the assistant goes quiet for everyone
+# once it is spent, which is deliberate.
+assistant:
+  max-calls-per-day: ${ASSISTANT_MAX_CALLS_PER_DAY:2000}
+  # Tokens are what OpenAI bills. A Tamil or French day costs two to four times the
+  # tokens of an English one for the same characters, so this is the ceiling that
+  # tracks the bill, and the one to set against the usage alert in the OpenAI
+  # billing page. Each answer's tokens are logged ("Ask AI: answered ...") and
+  # sent to PostHog as ask_ai_answered.
+  max-tokens-per-day: ${ASSISTANT_MAX_TOKENS_PER_DAY:2000000}
+
+# Embeddings turn text into vectors so Ask AI can find the user-guide passages
+# that match a question (and, from step 6, so discovery can match a request to a
+# profile). Any OpenAI-compatible /embeddings endpoint works: OpenAI (default),
+# Gemini or Mistral. The key lives ONLY here (env var). A blank key switches the
+# whole thing off: the guide is not indexed, questions are not embedded, and Ask
+# AI answers from the knowledge base alone, exactly as before.
+embeddings:
+  api-key: ${EMBEDDINGS_API_KEY:${OPENAI_API_KEY:}}
+  base-url: ${EMBEDDINGS_BASE_URL:https://api.openai.com/v1}
+  model: ${EMBEDDINGS_MODEL:text-embedding-3-small}
+  dimensions: ${EMBEDDINGS_DIMENSIONS:1536}
+  enabled: ${EMBEDDINGS_ENABLED:true}
+
+springdoc:
+  # Swagger UI and the OpenAPI spec expose the whole API surface, so they stay
+  # off unless a profile (dev) or env var turns them on.
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:false}
+
+# "What I pass on" — the Sealed box. This key wraps every per-item data key, so it
+# is the one secret that stands between a stolen database and somebody's last words.
+# It lives ONLY as a Railway environment variable: never in Postgres, never in a log,
+# never returned by any endpoint, and read by exactly one class (SealedCryptoService).
+# Format: base64 of 32 random bytes — `openssl rand -base64 32`.
+# Blank, malformed, or failing the startup self-check means the Sealed box is simply
+# OFF: every sealed endpoint refuses with a plain unavailable message. That is
+# deliberate — rows written without a working key could never be decrypted by anyone.
+# Losing this key destroys every existing box irrecoverably, so it needs a written
+# recovery procedure and a second holder before launch.
+#
+# SEALED_BOX_RELEASE_CONTACT_EMAIL is the address a family writes to when the day comes.
+# It is PRINTED on the one-page copy an elder saves and keeps with her will, so it has to
+# be a mailbox somebody actually reads. Blank means every screen says plainly that no
+# address has been set yet. There is no default on purpose: a plausible-looking address
+# that cannot receive mail swallows a grieving family's letter in silence.
+passon:
+  sealed:
+    master-key: ${SEALED_BOX_MASTER_KEY:}
+    release-contact-email: ${SEALED_BOX_RELEASE_CONTACT_EMAIL:}
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
